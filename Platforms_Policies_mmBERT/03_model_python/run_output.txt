@@ -1,0 +1,470 @@
+# Output
+
+================================================================================
+      mmBERT (DEFAULT) vs ModernBERT (OPTIMIZED) COMPARISON
+================================================================================
+
+================================================================================
+📂 LOADING DATASET
+================================================================================
+Total examples: 800
+Train: 640 (80.0%)
+Test: 160 (20.0%)
+
+Class distribution:
+  Uninformative (0): 385 (48.1%)
+  Informative (1): 415 (51.9%)
+
+📊 Data splits:
+  Train (full set for mmBERT): 640 (80.0%)
+  Train (for ModernBERT hyperparam search): 512 (64.0%)
+  Validation (for ModernBERT hyperparam search): 128 (16.0%)
+  Test (final evaluation): 160 (20.0%)
+
+================================================================================
+STEP 1: Training mmBERT with DEFAULT Hyperparameters
+================================================================================
+⚠️  Using same hyperparameters as original comparison for fair baseline
+Default config: lr=3e-05_bs=16_ep=5_wd=0.01
+
+================================================================================
+🚀 TRAINING MMBERT WITH OPTIMIZED HYPERPARAMETERS
+================================================================================
+Model: jhu-clsp/mmBERT-base
+Config: lr=3e-05_bs=16_ep=5_wd=0.01
+Device: cuda
+tokenizer_config.json:
+ 46.4k/? [00:00<00:00, 3.93MB/s]
+tokenizer.json: 100%
+ 17.5M/17.5M [00:00<00:00, 26.7MB/s]
+special_tokens_map.json: 100%
+ 636/636 [00:00<00:00, 73.8kB/s]
+Tokenizing: 100%
+ 640/640 [00:00<00:00, 6054.35 examples/s]
+Tokenizing: 100%
+ 160/160 [00:00<00:00, 3406.13 examples/s]
+config.json:
+ 1.19k/? [00:00<00:00, 109kB/s]
+pytorch_model.bin: 100%
+ 1.23G/1.23G [00:09<00:00, 188MB/s]
+model.safetensors: 100%
+ 1.23G/1.23G [00:11<00:00, 202MB/s]
+W0107 11:31:59.249000 247 torch/_inductor/utils.py:1558] [1/0_1] Not enough SMs to use max_autotune_gemm mode
+ [200/200 08:38, Epoch 5/5]
+Epoch	Training Loss	Validation Loss	Accuracy	Precision	Recall	F1
+1	0.493100	0.463465	0.768750	0.725490	0.891566	0.800000
+2	0.347400	0.467275	0.818750	0.897059	0.734940	0.807947
+3	0.149800	0.952118	0.806250	0.919355	0.686747	0.786207
+4	0.001400	0.889211	0.825000	0.910448	0.734940	0.813333
+5	0.000100	0.828980	0.843750	0.914286	0.771084	0.836601
+
+================================================================================
+📊 MMBERT EVALUATION RESULTS
+================================================================================
+Accuracy: 0.8438
+Precision: 0.9143
+Recall: 0.7711
+F1 Score: 0.8366
+
+✅ Model saved to ./mmbert_classifier_default/final_model
+
+================================================================================
+STEP 2: Optimizing ModernBERT Hyperparameters
+================================================================================
+
+================================================================================
+🔍 HYPERPARAMETER OPTIMIZATION - MODERNBERT
+================================================================================
+Model: answerdotai/ModernBERT-base
+Device: cuda
+Total combinations to try: 16
+Search space: {'learning_rate': [2e-05, 3e-05], 'batch_size': [16, 32], 'num_epochs': [3, 5], 'weight_decay': [0.01, 0.05]}
+tokenizer_config.json:
+ 20.8k/? [00:00<00:00, 1.63MB/s]
+tokenizer.json:
+ 2.13M/? [00:00<00:00, 45.8MB/s]
+special_tokens_map.json: 100%
+ 694/694 [00:00<00:00, 77.9kB/s]
+
+────────────────────────────────────────────────────────────────────────────────
+Trial 1/16: lr=2e-05_bs=16_ep=3_wd=0.01
+────────────────────────────────────────────────────────────────────────────────
+Tokenizing: 100%
+ 512/512 [00:00<00:00, 4866.92 examples/s]
+Tokenizing: 100%
+ 128/128 [00:00<00:00, 3218.40 examples/s]
+config.json:
+ 1.19k/? [00:00<00:00, 103kB/s]
+model.safetensors: 100%
+ 599M/599M [00:04<00:00, 187MB/s]
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': None, 'bos_token_id': None}.
+ [96/96 01:57, Epoch 3/3]
+Epoch	Training Loss	Validation Loss	Accuracy	Precision	Recall	F1
+1	No log	0.605977	0.687500	0.635417	0.924242	0.753086
+2	0.625500	0.612930	0.703125	0.694444	0.757576	0.724638
+3	0.625500	0.665067	0.640625	0.692308	0.545455	0.610169
+ [4/4 00:00]
+✅ F1: 0.7531 | Acc: 0.6875 | P: 0.6354 | R: 0.9242
+🌟 New best F1: 0.7531
+
+────────────────────────────────────────────────────────────────────────────────
+Trial 2/16: lr=2e-05_bs=16_ep=3_wd=0.05
+────────────────────────────────────────────────────────────────────────────────
+Tokenizing: 100%
+ 512/512 [00:00<00:00, 4444.86 examples/s]
+Tokenizing: 100%
+ 128/128 [00:00<00:00, 3145.74 examples/s]
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': None, 'bos_token_id': None}.
+ [96/96 01:46, Epoch 3/3]
+Epoch	Training Loss	Validation Loss	Accuracy	Precision	Recall	F1
+1	No log	0.656008	0.640625	0.594340	0.954545	0.732558
+2	0.584500	0.574607	0.734375	0.735294	0.757576	0.746269
+3	0.584500	0.612539	0.726562	0.781818	0.651515	0.710744
+ [4/4 00:00]
+✅ F1: 0.7463 | Acc: 0.7344 | P: 0.7353 | R: 0.7576
+
+────────────────────────────────────────────────────────────────────────────────
+Trial 3/16: lr=2e-05_bs=16_ep=5_wd=0.01
+────────────────────────────────────────────────────────────────────────────────
+Tokenizing: 100%
+ 512/512 [00:00<00:00, 4226.61 examples/s]
+Tokenizing: 100%
+ 128/128 [00:00<00:00, 3075.16 examples/s]
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': None, 'bos_token_id': None}.
+ [160/160 03:18, Epoch 5/5]
+Epoch	Training Loss	Validation Loss	Accuracy	Precision	Recall	F1
+1	No log	0.717152	0.484375	0.500000	0.454545	0.476190
+2	0.682100	0.746593	0.617188	0.729730	0.409091	0.524272
+3	0.682100	0.622442	0.671875	0.676471	0.696970	0.686567
+4	0.559900	0.659249	0.679688	0.698413	0.666667	0.682171
+5	0.372300	0.664046	0.695312	0.728814	0.651515	0.688000
+ [4/4 00:00]
+✅ F1: 0.6880 | Acc: 0.6953 | P: 0.7288 | R: 0.6515
+
+────────────────────────────────────────────────────────────────────────────────
+Trial 4/16: lr=2e-05_bs=16_ep=5_wd=0.05
+────────────────────────────────────────────────────────────────────────────────
+Tokenizing: 100%
+ 512/512 [00:00<00:00, 4489.82 examples/s]
+Tokenizing: 100%
+ 128/128 [00:00<00:00, 2823.79 examples/s]
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': None, 'bos_token_id': None}.
+ [160/160 03:17, Epoch 5/5]
+Epoch	Training Loss	Validation Loss	Accuracy	Precision	Recall	F1
+1	No log	0.601416	0.703125	0.700000	0.742424	0.720588
+2	0.628500	0.565061	0.734375	0.742424	0.742424	0.742424
+3	0.628500	0.803238	0.765625	0.719512	0.893939	0.797297
+4	0.378300	0.645310	0.750000	0.742857	0.787879	0.764706
+5	0.106900	0.785371	0.757812	0.769231	0.757576	0.763359
+ [4/4 00:00]
+✅ F1: 0.7973 | Acc: 0.7656 | P: 0.7195 | R: 0.8939
+🌟 New best F1: 0.7973
+
+────────────────────────────────────────────────────────────────────────────────
+Trial 5/16: lr=2e-05_bs=32_ep=3_wd=0.01
+────────────────────────────────────────────────────────────────────────────────
+Tokenizing: 100%
+ 512/512 [00:00<00:00, 4989.47 examples/s]
+Tokenizing: 100%
+ 128/128 [00:00<00:00, 2230.89 examples/s]
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': None, 'bos_token_id': None}.
+ [48/48 02:29, Epoch 3/3]
+Epoch	Training Loss	Validation Loss	Accuracy	Precision	Recall	F1
+1	No log	0.611822	0.718750	0.697368	0.803030	0.746479
+2	No log	0.568025	0.687500	0.724138	0.636364	0.677419
+3	No log	0.556438	0.695312	0.701493	0.712121	0.706767
+ [2/2 00:00]
+✅ F1: 0.7465 | Acc: 0.7188 | P: 0.6974 | R: 0.8030
+
+────────────────────────────────────────────────────────────────────────────────
+Trial 6/16: lr=2e-05_bs=32_ep=3_wd=0.05
+────────────────────────────────────────────────────────────────────────────────
+Tokenizing: 100%
+ 512/512 [00:00<00:00, 5074.44 examples/s]
+Tokenizing: 100%
+ 128/128 [00:00<00:00, 2600.41 examples/s]
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': None, 'bos_token_id': None}.
+ [48/48 02:00, Epoch 3/3]
+Epoch	Training Loss	Validation Loss	Accuracy	Precision	Recall	F1
+1	No log	0.594531	0.687500	0.651163	0.848485	0.736842
+2	No log	0.570071	0.710938	0.698630	0.772727	0.733813
+3	No log	0.563481	0.703125	0.759259	0.621212	0.683333
+ [2/2 00:00]
+✅ F1: 0.7368 | Acc: 0.6875 | P: 0.6512 | R: 0.8485
+
+────────────────────────────────────────────────────────────────────────────────
+Trial 7/16: lr=2e-05_bs=32_ep=5_wd=0.01
+────────────────────────────────────────────────────────────────────────────────
+Tokenizing: 100%
+ 512/512 [00:00<00:00, 4804.49 examples/s]
+Tokenizing: 100%
+ 128/128 [00:00<00:00, 2801.22 examples/s]
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': None, 'bos_token_id': None}.
+ [80/80 03:47, Epoch 5/5]
+Epoch	Training Loss	Validation Loss	Accuracy	Precision	Recall	F1
+1	No log	0.617406	0.671875	0.636364	0.848485	0.727273
+2	No log	0.586249	0.687500	0.716667	0.651515	0.682540
+3	No log	0.562565	0.726562	0.746032	0.712121	0.728682
+4	0.514900	0.616657	0.726562	0.754098	0.696970	0.724409
+5	0.514900	0.672991	0.734375	0.735294	0.757576	0.746269
+ [2/2 00:00]
+✅ F1: 0.7463 | Acc: 0.7344 | P: 0.7353 | R: 0.7576
+
+────────────────────────────────────────────────────────────────────────────────
+Trial 8/16: lr=2e-05_bs=32_ep=5_wd=0.05
+────────────────────────────────────────────────────────────────────────────────
+Tokenizing: 100%
+ 512/512 [00:00<00:00, 5103.35 examples/s]
+Tokenizing: 100%
+ 128/128 [00:00<00:00, 2607.42 examples/s]
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': None, 'bos_token_id': None}.
+ [80/80 03:27, Epoch 5/5]
+Epoch	Training Loss	Validation Loss	Accuracy	Precision	Recall	F1
+1	No log	0.664331	0.601562	0.758621	0.333333	0.463158
+2	No log	0.683963	0.539062	0.818182	0.136364	0.233766
+3	No log	0.639233	0.625000	0.714286	0.454545	0.555556
+4	0.658100	0.592314	0.695312	0.745455	0.621212	0.677686
+5	0.658100	0.592176	0.687500	0.691176	0.712121	0.701493
+ [2/2 00:00]
+✅ F1: 0.7015 | Acc: 0.6875 | P: 0.6912 | R: 0.7121
+
+────────────────────────────────────────────────────────────────────────────────
+Trial 9/16: lr=3e-05_bs=16_ep=3_wd=0.01
+────────────────────────────────────────────────────────────────────────────────
+Tokenizing: 100%
+ 512/512 [00:00<00:00, 4970.54 examples/s]
+Tokenizing: 100%
+ 128/128 [00:00<00:00, 2620.19 examples/s]
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': None, 'bos_token_id': None}.
+ [96/96 02:33, Epoch 3/3]
+Epoch	Training Loss	Validation Loss	Accuracy	Precision	Recall	F1
+1	No log	0.591822	0.695312	0.695652	0.727273	0.711111
+2	0.649500	0.623536	0.703125	0.741379	0.651515	0.693548
+3	0.649500	0.659561	0.703125	0.750000	0.636364	0.688525
+ [4/4 00:00]
+✅ F1: 0.7111 | Acc: 0.6953 | P: 0.6957 | R: 0.7273
+
+────────────────────────────────────────────────────────────────────────────────
+Trial 10/16: lr=3e-05_bs=16_ep=3_wd=0.05
+────────────────────────────────────────────────────────────────────────────────
+Tokenizing: 100%
+ 512/512 [00:00<00:00, 4914.02 examples/s]
+Tokenizing: 100%
+ 128/128 [00:00<00:00, 2462.37 examples/s]
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': None, 'bos_token_id': None}.
+ [96/96 02:09, Epoch 3/3]
+Epoch	Training Loss	Validation Loss	Accuracy	Precision	Recall	F1
+1	No log	0.593448	0.726562	0.701299	0.818182	0.755245
+2	0.635300	0.584784	0.742188	0.732394	0.787879	0.759124
+3	0.635300	0.630215	0.734375	0.735294	0.757576	0.746269
+ [4/4 00:00]
+✅ F1: 0.7591 | Acc: 0.7422 | P: 0.7324 | R: 0.7879
+
+────────────────────────────────────────────────────────────────────────────────
+Trial 11/16: lr=3e-05_bs=16_ep=5_wd=0.01
+────────────────────────────────────────────────────────────────────────────────
+Tokenizing: 100%
+ 512/512 [00:00<00:00, 4837.59 examples/s]
+Tokenizing: 100%
+ 128/128 [00:00<00:00, 2652.25 examples/s]
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': None, 'bos_token_id': None}.
+ [160/160 03:24, Epoch 5/5]
+Epoch	Training Loss	Validation Loss	Accuracy	Precision	Recall	F1
+1	No log	0.569607	0.710938	0.670588	0.863636	0.754967
+2	0.612100	0.671567	0.671875	0.815789	0.469697	0.596154
+3	0.612100	0.639671	0.789062	0.753247	0.878788	0.811189
+4	0.407600	0.762734	0.750000	0.783333	0.712121	0.746032
+5	0.143400	0.838099	0.742188	0.770492	0.712121	0.740157
+ [4/4 00:00]
+✅ F1: 0.8112 | Acc: 0.7891 | P: 0.7532 | R: 0.8788
+🌟 New best F1: 0.8112
+
+────────────────────────────────────────────────────────────────────────────────
+Trial 12/16: lr=3e-05_bs=16_ep=5_wd=0.05
+────────────────────────────────────────────────────────────────────────────────
+Tokenizing: 100%
+ 512/512 [00:00<00:00, 3593.15 examples/s]
+Tokenizing: 100%
+ 128/128 [00:00<00:00, 2168.14 examples/s]
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': None, 'bos_token_id': None}.
+ [160/160 03:31, Epoch 5/5]
+Epoch	Training Loss	Validation Loss	Accuracy	Precision	Recall	F1
+1	No log	0.678339	0.570312	0.627907	0.409091	0.495413
+2	0.627600	0.623777	0.656250	0.729167	0.530303	0.614035
+3	0.627600	0.624150	0.718750	0.702703	0.787879	0.742857
+4	0.422700	0.836081	0.726562	0.738462	0.727273	0.732824
+5	0.145000	1.080145	0.718750	0.727273	0.727273	0.727273
+ [4/4 00:00]
+✅ F1: 0.7429 | Acc: 0.7188 | P: 0.7027 | R: 0.7879
+
+────────────────────────────────────────────────────────────────────────────────
+Trial 13/16: lr=3e-05_bs=32_ep=3_wd=0.01
+────────────────────────────────────────────────────────────────────────────────
+Tokenizing: 100%
+ 512/512 [00:00<00:00, 4954.23 examples/s]
+Tokenizing: 100%
+ 128/128 [00:00<00:00, 2714.90 examples/s]
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': None, 'bos_token_id': None}.
+ [48/48 01:46, Epoch 3/3]
+Epoch	Training Loss	Validation Loss	Accuracy	Precision	Recall	F1
+1	No log	0.624126	0.617188	0.793103	0.348485	0.484211
+2	No log	0.557972	0.734375	0.735294	0.757576	0.746269
+3	No log	0.553211	0.757812	0.761194	0.772727	0.766917
+ [2/2 00:00]
+✅ F1: 0.7669 | Acc: 0.7578 | P: 0.7612 | R: 0.7727
+
+────────────────────────────────────────────────────────────────────────────────
+Trial 14/16: lr=3e-05_bs=32_ep=3_wd=0.05
+────────────────────────────────────────────────────────────────────────────────
+Tokenizing: 100%
+ 512/512 [00:00<00:00, 4637.39 examples/s]
+Tokenizing: 100%
+ 128/128 [00:00<00:00, 2852.27 examples/s]
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': None, 'bos_token_id': None}.
+ [48/48 01:58, Epoch 3/3]
+Epoch	Training Loss	Validation Loss	Accuracy	Precision	Recall	F1
+1	No log	0.602971	0.671875	0.620000	0.939394	0.746988
+2	No log	0.616223	0.726562	0.816327	0.606061	0.695652
+3	No log	0.595045	0.710938	0.745763	0.666667	0.704000
+ [2/2 00:00]
+✅ F1: 0.7470 | Acc: 0.6719 | P: 0.6200 | R: 0.9394
+
+────────────────────────────────────────────────────────────────────────────────
+Trial 15/16: lr=3e-05_bs=32_ep=5_wd=0.01
+────────────────────────────────────────────────────────────────────────────────
+Tokenizing: 100%
+ 512/512 [00:00<00:00, 4858.10 examples/s]
+Tokenizing: 100%
+ 128/128 [00:00<00:00, 2843.17 examples/s]
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': None, 'bos_token_id': None}.
+ [80/80 02:55, Epoch 5/5]
+Epoch	Training Loss	Validation Loss	Accuracy	Precision	Recall	F1
+1	No log	0.596592	0.671875	0.639535	0.833333	0.723684
+2	No log	0.578170	0.718750	0.777778	0.636364	0.700000
+3	No log	0.619974	0.750000	0.750000	0.772727	0.761194
+4	0.520600	0.611528	0.734375	0.775862	0.681818	0.725806
+5	0.520600	0.682138	0.757812	0.769231	0.757576	0.763359
+ [2/2 00:00]
+✅ F1: 0.7634 | Acc: 0.7578 | P: 0.7692 | R: 0.7576
+
+────────────────────────────────────────────────────────────────────────────────
+Trial 16/16: lr=3e-05_bs=32_ep=5_wd=0.05
+────────────────────────────────────────────────────────────────────────────────
+Tokenizing: 100%
+ 512/512 [00:00<00:00, 4313.48 examples/s]
+Tokenizing: 100%
+ 128/128 [00:00<00:00, 2563.38 examples/s]
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': None, 'bos_token_id': None}.
+ [80/80 03:37, Epoch 5/5]
+Epoch	Training Loss	Validation Loss	Accuracy	Precision	Recall	F1
+1	No log	0.729572	0.484375	0.000000	0.000000	0.000000
+2	No log	0.687580	0.492188	1.000000	0.015152	0.029851
+3	No log	0.633533	0.695312	0.648352	0.893939	0.751592
+4	0.708600	0.612773	0.710938	0.679012	0.833333	0.748299
+5	0.708600	0.614592	0.718750	0.674419	0.878788	0.763158
+ [2/2 00:00]
+✅ F1: 0.7632 | Acc: 0.7188 | P: 0.6744 | R: 0.8788
+
+================================================================================
+📊 HYPERPARAMETER SEARCH RESULTS
+================================================================================
+
+Top 5 configurations:
+Rank   F1       Acc      Prec     Rec      Configuration
+────────────────────────────────────────────────────────────────────────────────
+1      0.8112   0.7891   0.7532   0.8788   lr=3e-05_bs=16_ep=5_wd=0.01
+2      0.7973   0.7656   0.7195   0.8939   lr=2e-05_bs=16_ep=5_wd=0.05
+3      0.7669   0.7578   0.7612   0.7727   lr=3e-05_bs=32_ep=3_wd=0.01
+4      0.7634   0.7578   0.7692   0.7576   lr=3e-05_bs=32_ep=5_wd=0.01
+5      0.7632   0.7188   0.6744   0.8788   lr=3e-05_bs=32_ep=5_wd=0.05
+
+🏆 Best configuration:
+   lr=3e-05_bs=16_ep=5_wd=0.01
+   F1-Score: 0.8112
+
+================================================================================
+STEP 3: Training ModernBERT with OPTIMIZED Hyperparameters (Full Train Set)
+================================================================================
+
+================================================================================
+🚀 TRAINING MODERNBERT WITH OPTIMIZED HYPERPARAMETERS
+================================================================================
+Model: answerdotai/ModernBERT-base
+Config: lr=3e-05_bs=16_ep=5_wd=0.01
+Device: cuda
+Tokenizing: 100%
+ 640/640 [00:00<00:00, 3435.82 examples/s]
+Tokenizing: 100%
+ 160/160 [00:00<00:00, 1739.64 examples/s]
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': None, 'bos_token_id': None}.
+ [200/200 03:42, Epoch 5/5]
+Epoch	Training Loss	Validation Loss	Accuracy	Precision	Recall	F1
+1	0.553300	0.516594	0.718750	0.711111	0.771084	0.739884
+2	0.492200	0.508485	0.731250	0.833333	0.602410	0.699301
+3	0.337600	0.684644	0.768750	0.787500	0.759036	0.773006
+4	0.267600	0.911404	0.787500	0.781609	0.819277	0.800000
+5	0.005200	0.980650	0.775000	0.797468	0.759036	0.777778
+
+================================================================================
+📊 MODERNBERT EVALUATION RESULTS
+================================================================================
+Accuracy: 0.7875
+Precision: 0.7816
+Recall: 0.8193
+F1 Score: 0.8000
+
+✅ Model saved to ./modernbert_classifier_optimized/final_model
+
+================================================================================
+📊 COMPARATIVE ANALYSIS
+================================================================================
+mmBERT: DEFAULT hyperparameters
+ModernBERT: OPTIMIZED hyperparameters
+================================================================================
+
+1. Performance Metrics:
+Metric          mmBERT       ModernBERT   Difference  
+-------------------------------------------------------
+Accuracy        0.8438       0.7875       -0.0563     
+Precision       0.9143       0.7816       -0.1327     
+Recall          0.7711       0.8193       +0.0482     
+F1              0.8366       0.8000       -0.0366     
+
+2. Statistical Significance (McNemar's Test):
+  Both correct: 113
+  Only mmBERT correct: 22
+  Only ModernBERT correct: 13
+  Both wrong: 12
+
+  χ² statistic: 1.8286
+  p-value: 0.1763
+  ❌ No statistically significant difference (p ≥ 0.05)
+
+3. Error Analysis:
+  mmBERT:
+    Total errors: 25
+    False Positives: 6
+    False Negatives: 19
+  ModernBERT:
+    Total errors: 34
+    False Positives: 19
+    False Negatives: 15
+
+================================================================================
+✅ PIPELINE COMPLETED SUCCESSFULLY!
+================================================================================
+
+Generated files:
+  📁 ./mmbert_classifier_default/final_model/ - mmBERT (default hyperparams)
+  📁 ./modernbert_classifier_optimized/final_model/ - ModernBERT (optimized)
+  📄 ./modernbert_optimized_comparison_results.json - Complete results
+
+Key Findings:
+  mmBERT F1: 0.8366 (default: lr=3e-05_bs=16_ep=5_wd=0.01)
+  ModernBERT F1: 0.8000 (optimized: lr=3e-05_bs=16_ep=5_wd=0.01)
+
+  📉 ModernBERT still 0.0366 behind mmBERT even with optimization
+  🤝 No statistically significant difference between models
+
+🎉 ModernBERT hyperparameter optimization completed!
+Check './modernbert_optimized_comparison_results.json' for detailed results.

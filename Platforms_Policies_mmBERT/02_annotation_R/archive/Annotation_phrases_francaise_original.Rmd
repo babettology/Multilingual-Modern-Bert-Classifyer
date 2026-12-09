@@ -1,0 +1,279 @@
+---
+title: "French Sentences Annotations"
+author: "Alice Zanni"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    df_print: paged
+  word_document: default
+  pdf_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_knit$set(root.dir = "/Users/alicezanni")
+```
+
+# Overview
+
+This notebook compares sentence-level annotations made by annotators Alice and Julien on **Pdf** (profession de foi) and **Parl** (parliamentary speeches).
+
+------------------------------------------------------------------------
+
+# Libraries
+
+```{r}
+library(openxlsx)  
+library(readr)     
+library(dplyr)     
+library(ggplot2)   
+library(patchwork) 
+```
+
+------------------------------------------------------------------------
+
+# Data loading and preprocessing
+
+We load four datasets, then: - Remove extra empty rows - Standardise Julien's column names t - Fix Julien's decimal separator
+
+```{r}
+# Alice
+a_pdf_500  <- read.xlsx("Documents/X/M1/RA/Data/Clean Data/a_pdf_500.xlsx")
+a_parl_500 <- read.xlsx("Documents/X/M1/RA/Data/Clean Data/a_parl_500.xlsx")
+# Julien
+j_pdf_500  <- read.xlsx("Documents/X/M1/RA/Data/Clean Data/j_pdf_500.xlsx")
+j_parl_500 <- read.xlsx("Documents/X/M1/RA/Data/Clean Data/j_parl_500.xlsx")
+
+
+# standardise rows name and values 
+j_pdf_500 <- j_pdf_500  %>% select(1:3)
+colnames(j_pdf_500)[3]  <- "comments"
+colnames(j_parl_500)[3] <- "comments"
+# commas into numeric
+j_pdf_500$uninformative  <- as.numeric(gsub(",", ".", j_pdf_500$uninformative))
+j_parl_500$uninformative <- as.numeric(gsub(",", ".", j_parl_500$uninformative))
+```
+
+------------------------------------------------------------------------
+
+# Alignment check
+
+As we have a row alignment mismatch, we check on sentences matching each other
+
+```{r}
+
+# parl
+in_a_not_j_parl <- setdiff(a_parl_500$sentence, j_parl_500$sentence)
+in_j_not_a_parl <- setdiff(j_parl_500$sentence, a_parl_500$sentence)
+
+# pdf
+in_a_not_j_pdf <- setdiff(a_pdf_500$sentence, j_pdf_500$sentence)
+in_j_not_a_pdf <- setdiff(j_pdf_500$sentence, a_pdf_500$sentence)
+```
+
+------------------------------------------------------------------------
+
+# Merge both annotators into a single dataframe
+
+We combine both annotations side by side, one row per sentence.
+
+```{r}
+# parl
+parl_combined <- data.frame(
+  sentence        = a_parl_500$sentence,
+  uninformative_a = a_parl_500$uninformative,
+  comments_a      = a_parl_500$comments,
+  uninformative_j = j_parl_500$uninformative,
+  comments_j      = j_parl_500$comments
+)
+
+# pdf 
+pdf_combined <- data.frame(
+  sentence        = a_pdf_500$sentence,
+  uninformative_a = a_pdf_500$uninformative,
+  comments_a      = a_pdf_500$comments,
+  uninformative_j = j_pdf_500$uninformative,
+  comments_j      = j_pdf_500$comments
+)
+
+
+```
+
+------------------------------------------------------------------------
+
+# Annotation overview
+
+Count how many times each annotation value was assigned, by annotator and corpus.
+
+```{r}
+# by anotator and by dataset 
+pdf_counts_a <- as.data.frame(table(value = pdf_combined$uninformative_a)) %>%
+  mutate(annotator = "Alice", dataset = "PDF")
+
+pdf_counts_j <- as.data.frame(table(value = pdf_combined$uninformative_j)) %>%
+  mutate(annotator = "Julien", dataset = "PDF")
+
+parl_counts_a <- as.data.frame(table(value = parl_combined$uninformative_a)) %>%
+  mutate(annotator = "Alice", dataset = "Parliament")
+
+parl_counts_j <- as.data.frame(table(value = parl_combined$uninformative_j)) %>%
+  mutate(annotator = "Julien", dataset = "Parliament")
+
+# Combine 
+counts_all <- bind_rows(pdf_counts_a, pdf_counts_j, parl_counts_a, parl_counts_j)
+print(counts_all)
+```
+
+------------------------------------------------------------------------
+
+# Agreement and disagreement analysis
+
+## Confusion matrices
+
+Each cell shows how many sentences received a given combination of scores.
+
+```{r}
+# confusion matrix 
+#pdf
+table(A = pdf_combined$uninformative_a, J = pdf_combined$uninformative_j)
+
+#parl
+table(A = parl_combined$uninformative_a, J = parl_combined$uninformative_j)
+
+# confusion matrices
+conf_pdf <- as.data.frame(table(A = pdf_combined$uninformative_a, J = pdf_combined$uninformative_j)) %>%
+  mutate(pct   = round(Freq / sum(Freq) * 100, 1),
+         label = paste0(Freq, "\n(", pct, "%)"))
+
+conf_parl <- as.data.frame(table(A = parl_combined$uninformative_a, J = parl_combined$uninformative_j)) %>%
+  mutate(pct   = round(Freq / sum(Freq) * 100, 1),
+         label = paste0(Freq, "\n(", pct, "%)"))
+
+#plot confusion matrices
+pdf_conf <- ggplot(conf_pdf, aes(x = J, y = A, fill = Freq)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = label), size = 4) +
+  scale_fill_gradient(low = "white", high = "steelblue") +
+  labs(title = "PDF", x = "Julien", y = "Alice", fill = "Count") +
+  theme_minimal()
+
+parl_conf <- ggplot(conf_parl, aes(x = J, y = A, fill = Freq)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = label), size = 4) +
+  scale_fill_gradient(low = "white", high = "steelblue") +
+  labs(title = "Parliament", x = "Julien", y = "Alice", fill = "Count") +
+  theme_minimal()
+
+pdf_conf
+parl_conf
+```
+
+## Extract and export disagreements
+## Then adding a label for each disagreement type, to be reviewed manually.
+
+```{r}
+# Extract, label and sort disagreements by matching on sentence text
+pdf_disagreements <- merge(a_pdf_500, j_pdf_500, by = "sentence") %>%
+  filter(uninformative.x != uninformative.y) %>%
+  mutate(uninformative_a     = uninformative.x,
+         uninformative_j     = uninformative.y,
+         disagreement_type   = paste0("Alice: ", uninformative.x, " | Julien: ", uninformative.y)) %>%
+  select(sentence, uninformative_a, uninformative_j, disagreement_type) %>%
+  arrange(uninformative_a, uninformative_j)
+
+parl_disagreements <- merge(a_parl_500, j_parl_500, by = "sentence") %>%
+  filter(uninformative.x != uninformative.y) %>%
+  mutate(uninformative_a     = uninformative.x,
+         uninformative_j     = uninformative.y,
+         disagreement_type   = paste0("Alice: ", uninformative.x, " | Julien: ", uninformative.y)) %>%
+  select(sentence, uninformative_a, uninformative_j, disagreement_type) %>%
+  arrange(uninformative_a, uninformative_j)
+
+```
+
+```{r}
+# Export to excel 
+# write.xlsx(pdf_disagreements,  "Documents/X/M1/RA/Data/pdf_disagreements.xlsx")
+# write.xlsx(parl_disagreements, "Documents/X/M1/RA/Data/parl_disagreements.xlsx")
+```
+
+------------------------------------------------------------------------
+
+# After discussion
+
+After reviewing the files, we use the final agreed score in the agreements column.
+
+```{r}
+parl_disagreements <- read.xlsx("Documents/X/M1/RA/Data/Clean Data/parl_disagreements.xlsx")
+pdf_disagreements  <- read.xlsx("Documents/X/M1/RA/Data/Clean Data/pdf_disagreements.xlsx")
+
+# Keep only the columns needed
+pdf_disagreements <- pdf_disagreements %>%
+  select(sentence, uninformative_a, comments_a,
+         uninformative_j, comments_j, disagreement_type, agreements)
+
+parl_disagreements <- parl_disagreements %>%
+  select(sentence, uninformative_a, comments_a,
+         uninformative_j, comments_j, disagreement_type, agreements)
+```
+
+------------------------------------------------------------------------
+
+# How were disagreements resolved?
+
+```{r}
+# How many sentences per disagreement type?
+parl_aggre_type <- parl_disagreements %>% group_by(disagreement_type) %>% summarise(n = n(), .groups = "drop")
+pdf_aggre_type  <- pdf_disagreements  %>% group_by(disagreement_type) %>% summarise(n = n(), .groups = "drop")
+table(parl_aggre_type)
+table(pdf_aggre_type)
+
+# For each disagreement type, what agreed value was chosen and how often?
+parl_resolved <- parl_disagreements %>%
+  group_by(disagreement_type, agreements) %>%
+  summarise(n = n(), .groups = "drop") %>%
+  tidyr::pivot_wider(names_from = agreements, values_from = n, values_fill = 0)
+
+pdf_resolved <- pdf_disagreements %>%
+  group_by(disagreement_type, agreements) %>%
+  summarise(n = n(), .groups = "drop") %>%
+  tidyr::pivot_wider(names_from = agreements, values_from = n, values_fill = 0)
+
+parl_resolved
+pdf_resolved
+```
+
+------------------------------------------------------------------------
+
+# Build final dataset
+
+We merge the disagreements back into a full annotation file. - If a sentence had **no disagreement**: alice score is kept - If a sentence had a **disagreement**: the mutually agreed score is used
+
+```{r}
+# no disagreement recorded, fall back to alice score
+parl_disagreements$agreements <- ifelse(is.na(parl_disagreements$agreements),
+                                        parl_disagreements$uninformative_a,
+                                        parl_disagreements$agreements)
+pdf_disagreements$agreements  <- ifelse(is.na(pdf_disagreements$agreements),
+                                        pdf_disagreements$uninformative_a,
+                                        pdf_disagreements$agreements)
+
+# reduce to the two columns needed for the final join
+parl_disagreements <- parl_disagreements[, c("sentence", "agreements")]
+pdf_disagreements  <- pdf_disagreements[,  c("sentence", "agreements")]
+
+# sanity check
+print(table(parl_disagreements$agreements, useNA = "ifany"))
+print(table(pdf_disagreements$agreements,  useNA = "ifany"))
+
+# join agreed scores 
+parl_final <- left_join(a_parl_500, parl_disagreements, by = "sentence")
+pdf_final  <- left_join(a_pdf_500,  pdf_disagreements,  by = "sentence")
+
+parl_final$agree <- ifelse(is.na(parl_final$agreements), parl_final$uninformative, parl_final$agreements)
+pdf_final$agree  <- ifelse(is.na(pdf_final$agreements),  pdf_final$uninformative,  pdf_final$agreements)
+
+write.xlsx(parl_final, "Documents/X/M1/RA/Data/a_parl_final.xlsx")
+write.xlsx(pdf_final,  "Documents/X/M1/RA/Data/a_pdf_final.xlsx")
+```
+
+### We then add manually desired format directly into excel

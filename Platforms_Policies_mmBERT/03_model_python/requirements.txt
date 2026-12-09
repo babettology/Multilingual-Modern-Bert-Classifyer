@@ -1,0 +1,10 @@
+torch
+transformers>=4.48
+datasets
+scikit-learn
+scipy
+pandas
+openpyxl
+numpy
+matplotlib
+seaborn
